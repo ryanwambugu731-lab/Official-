@@ -1,0 +1,13 @@
+__pycache__/ 
+*.pyc 
+venv/ 
+# C++ build files 
+*.o 
+*.obj 
+*.exe 
+# Node/Web stuff 
+node_modules/ 
+dist/ 
+*.log 
+Thumbs.db 
+.DS_Store 
