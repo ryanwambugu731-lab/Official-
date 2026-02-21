@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker - OOP</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      color: #111;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+      color: #1e3a8a;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .balance {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .income-expense {
+      display: flex;
+      justify-content: space-between;
+      background: #eef2ff;
+      padding: 0.8rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .income { color: #16a34a; }
+    .expense { color: #dc2626; }
+
+    .add-transaction {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    input, select {
+      padding: 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 0.6rem;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover { background: #1d4ed8; }
+
+    .transactions {
+      margin-top: 1rem;
+    }
+
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9fafb;
+      border-left: 6px solid;
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.8rem;
+      border-radius: 6px;
+    }
+
+    .transaction.income { border-color: #16a34a; }
+    .transaction.expense { border-color: #dc2626; }
+
+    .transaction button {
+      background: none;
+      color: #ef4444;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Expense Tracker</h1>
+  <div class="container">
+    <div class="balance">💰 Balance: <span id="balance">0</span> Ksh</div>
+
+    <div class="income-expense">
+      <div>Income: <span class="income" id="income">0</span></div>
+      <div>Expense: <span class="expense" id="expense">0</span></div>
+    </div>
+
+    <div class="add-transaction">
+      <input type="text" id="desc" placeholder="Description e.g. 'Groceries'">
+      <input type="number" id="amount" placeholder="Amount (Ksh)">
+      <select id="type">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+      <button id="addBtn">Add Transaction</button>
+    </div>
+
+    <div class="transactions" id="transactions"></div>
+  </div>
+
+  <script>
+    // === CLASSES ===
+    class Transaction {
+      constructor(description, amount, type) {
+        this.id = Date.now();
+        this.description = description;
+        this.amount = Number(amount);
+        this.type = type; // 'income' or 'expense'
+      }
+    }
+
+    class ExpenseTracker {
+      constructor() {
+        this.transactions = this.loadFromStorage();
+        this.balanceEl = document.getElementById('balance');
+        this.incomeEl = document.getElementById('income');
+        this.expenseEl = document.getElementById('expense');
+        this.listEl = document.getElementById('transactions');
+        this.render();
+      }
+
+      addTransaction(desc, amount, type) {
+        if (!desc.trim() || !amount) return alert('Please fill all fields!');
+        const transaction = new Transaction(desc, amount, type);
+        this.transactions.push(transaction);
+        this.saveToStorage();
+        this.render();
+      }
+
+      deleteTransaction(id) {
+        this.transactions = this.transactions.filter(t => t.id !== id);
+        this.saveToStorage();
+        this.render();
+      }
+
+      calculateTotals() {
+        let income = 0, expense = 0;
+        this.transactions.forEach(t => {
+          if (t.type === 'income') income += t.amount;
+          else expense += t.amount;
+        });
+        return { income, expense, balance: income - expense };
+      }
+
+      render() {
+        this.listEl.innerHTML = '';
+        const { income, expense, balance } = this.calculateTotals();
+        this.incomeEl.textContent = income;
+        this.expenseEl.textContent = expense;
+        this.balanceEl.textContent = balance;
+
+        this.transactions.forEach(t => {
+          const div = document.createElement('div');
+          div.classList.add('transaction', t.type);
+          div.innerHTML = `
+            <span>${t.description} - ${t.amount} Ksh</span>
+            <button onclick="tracker.deleteTransaction(${t.id})">X</button>
+          `;
+          this.listEl.appendChild(div);
+        });
+      }
+
+      saveToStorage() {
+        localStorage.setItem('transactions', JSON.stringify(this.transactions));
+      }
+
+      loadFromStorage() {
+        return JSON.parse(localStorage.getItem('transactions')) || [];
+      }
+    }
+
+    // === APP INITIALIZATION ===
+    const tracker = new ExpenseTracker();
+
+    document.getElementById('addBtn').onclick = () => {
+      const desc = document.getElementById('desc').value;
+      const amount = document.getElementById('amount').value;
+      const type = document.getElementById('type').value;
+      tracker.addTransaction(desc, amount, type);
+      document.getElementById('desc').value = '';
+      document.getElementById('amount').value = '';
+    };
+  </script>
+</body>
+</html>
