@@ -26,6 +26,7 @@ public class Calculator {
 
     // Menu method now RETURNS the choice
     public static int option(Scanner input) {
+    
         System.out.println("-------!Welcome to this prototype calculator!---------");
         System.out.println("Please choose an option");
         System.out.println("0. Exit the program");
